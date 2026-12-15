@@ -204,6 +204,9 @@ def allowed_value_validate(field_name, values, allowed_values=None):
 
 
 def transmogrify_value(value, field_info):
+    if value == '':
+        return value
+
     schema = field_info['schema']
     av = field_info['allowedValues'] if 'allowedValues' in field_info else None
 
