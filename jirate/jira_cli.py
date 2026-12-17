@@ -1803,7 +1803,10 @@ def filter_issues(args):
         args.named_search = None
         args.user = None
         args.raw = True
-        args.text = [filters[0].jql]
+        text = filters[0].jql
+        if args.more:
+            text = f'({text}) AND ({args.more})'
+        args.text = [text]
         return search_jira(args)
 
     if display and filters:
@@ -1990,6 +1993,7 @@ def create_parser():
     cmd = parser.command('filter', help='Filter utilities', handler=filter_issues)
     cmd.add_argument('filter_id', help='If present (and not listing), run the specific filter. If this is an integer, it\'s assumed to be the filter ID, otherwise it will execute a search for the filter by name. If more than one are found, an error is reported.  If combined with --list, search for matching filters', nargs='?')
     cmd.add_argument('--list', '-l', help='List favorite filters', action='store_true', default=False)
+    cmd.add_argument('--and', dest='more', help='Raw JQL processed as a conjunction with the filter\'s JQL.', default='')
     cmd.add_argument('--prune-regex', nargs=2, help='Prune issue results by checking named field against regular expression, removing any that do not match')
     add_list_options(cmd)
 
